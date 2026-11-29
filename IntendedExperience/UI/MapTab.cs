@@ -64,6 +64,8 @@ internal class MapTab : IInitializable, IDisposable, INotifyPropertyChanged
                 return "";
             if (!masterSwitch.Enabled)
                 return "Intended Experience is turned off.";
+            if (launchPreview is { TypeTurnedOff: true, Category: { } turnedOffCategory })
+                return $"Turned off for {MenuText.MapsName(turnedOffCategory)} in settings.";
             if (launchPreview is { SkippedRanked: true, Category: { } category })
                 return $"Turned off for {MenuText.Ranked} {MenuText.MapsName(category)} in settings.";
             if (!launchPreview.Qualifies)

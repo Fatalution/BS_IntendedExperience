@@ -24,7 +24,9 @@ internal class Plugin
         Version = pluginMetadata.HVersion.ToString().Replace("-", string.Empty);
         zenjector.UseLogger(Log);
 
+        var legacyRules = PluginConfigMigration.ReadLegacyRules(ipaConfig.Name);
         var pluginConfig = ipaConfig.Generated<PluginConfig>();
+        PluginConfigMigration.Apply(pluginConfig, legacyRules);
         zenjector.Install<AppInstaller>(Location.App, pluginConfig);
         zenjector.Install<MenuInstaller>(Location.Menu);
 

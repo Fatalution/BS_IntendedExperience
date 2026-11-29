@@ -10,7 +10,9 @@ namespace IntendedExperience.Core;
 /// <param name="Ranked">The map is ranked on ScoreSaber or BeatLeader.</param>
 /// <param name="RankedTurnedOff">The map is ranked and its type is turned off for ranked maps, included or not.</param>
 /// <param name="Qualifies">IE applies its rules to the map (exclusions aside).</param>
-internal readonly record struct MapStatus(MapCategory? Category, bool Ranked, bool RankedTurnedOff, bool Qualifies);
+/// <param name="TypeTurnedOff">The map's type is turned off in settings.</param>
+internal readonly record struct MapStatus(MapCategory? Category, bool Ranked, bool RankedTurnedOff, bool Qualifies,
+    bool TypeTurnedOff = false);
 
 /// <summary>Decides which settings a launch must override to show a map as intended.</summary>
 [UsedImplicitly]
@@ -77,13 +79,12 @@ internal class LaunchPlanner
         var setterControls = settingsSetterApplies ? heckSettingsSetter.GetControlledSettings(map) : default;
 
         // Chroma maps color their own lights, so the player's color override doesn't matter there.
-        bool manageColors = rules.ForceIntendedColors && category != MapCategory.Chroma;
+        bool manageColors = category != MapCategory.Chroma;
 
         return new LaunchPlan(
-            EnableAllEffects: rules.ForceAllEffects
-                              && currentEffects != EnvironmentEffectsFilterPreset.AllEffects
+            EnableAllEffects: currentEffects != EnvironmentEffectsFilterPreset.AllEffects
                               && !setterControls.EnvironmentEffects,
-            UseMapEnvironment: rules.ForceMapEnvironment && environmentOverride != null && !setterControls.Environment,
+            UseMapEnvironment: environmentOverride != null && !setterControls.Environment,
             // With both environment color pairs from the map (turned on through SongCore below), the player's
             // "All" override can't reach the lights, so Notes Only isn't needed.
             UseNotesOnlyColors: manageColors && settings.OverridesLightColors && !setterControls.Colors
@@ -103,6 +104,10 @@ internal class LaunchPlanner
         if (data.Category is not { } category)
             return new MapStatus(null, ranked, false, false);
 
+        var rules = config.RulesFor(category);
+        if (!rules.Enabled)
+            return new MapStatus(category, ranked, false, false, TypeTurnedOff: true);
+
         // Until SongDetailsCache has loaded, a custom map might be ranked, so the ranked skips below apply to it too.
         bool mayBeRanked = ranked || rankedMaps.IsPending(map);
 
@@ -111,7 +116,7 @@ internal class LaunchPlanner
             return new MapStatus(category, ranked, false, false);
 
         // Ranked maps of a type turned off for ranked maps are skipped unless the player included them.
-        bool turnedOff = mayBeRanked && !config.RulesFor(category).ApplyToRanked;
+        bool turnedOff = mayBeRanked && !rules.ApplyToRanked;
         return new MapStatus(category, ranked, ranked && turnedOff, !turnedOff || mapExclusions.IsIncluded(map.LevelId));
     }
 

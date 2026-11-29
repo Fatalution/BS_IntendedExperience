@@ -41,6 +41,9 @@ internal class LaunchPreview : ITickable
     /// <summary>The selected map is ranked and its type's rules are turned off for ranked maps.</summary>
     public bool RankedTurnedOff => status.RankedTurnedOff;
 
+    /// <summary>The selected map's type is turned off in settings.</summary>
+    public bool TypeTurnedOff => status.TypeTurnedOff;
+
     /// <summary>The selected map is one IE applies its rules to (exclusions aside).</summary>
     public bool Qualifies => status.Qualifies;
 

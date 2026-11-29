@@ -29,19 +29,16 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
     private const string ResourcePath = "IntendedExperience.UI.SettingsMenu.bsml";
     private const string RowResourcePath = "IntendedExperience.UI.MapRow.bsml";
 
-    // ---- Colors toggle hints ----
-    private const string IntendedColorsHint = "Sets color override to Notes Only and uses the correct color scheme for the "
-                                              + "environment, or the map's own SongCore color scheme if it has one.";
-    private const string ChromaColorsHint = "Chroma maps force their own event colors anyway.";
-
     // ---- Map type switch: cells in MapCategory order ----
     private static readonly List<object> CategoryNames = new() { "GLS Maps", "Modcharts", "Chroma Maps" };
     // Bound values that follow the picked map type.
     private static readonly string[] RuleProperties =
     {
-        nameof(ApplyToRanked), nameof(ForceAllEffects), nameof(ForceIntendedColors), nameof(ForceMapEnvironment),
-        nameof(ForceFullBrightness), nameof(ColorsInteractable)
+        nameof(TypeEnabled), nameof(ApplyToRanked), nameof(ForceFullBrightness), nameof(RankedInteractable),
+        nameof(BrightnessInteractable)
     };
+    // Bound values that follow the picked type's Enabled toggle.
+    private static readonly string[] InteractableProperties = { nameof(RankedInteractable), nameof(BrightnessInteractable) };
 
     // ---- Services ----
     private readonly BSMLSettings bsmlSettings;
@@ -59,8 +56,6 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
     private readonly GameObject settingsBody = null!;
     [UIObject("ranked-toggle")]
     private readonly GameObject rankedToggle = null!;
-    [UIObject("colors-toggle")]
-    private readonly GameObject colorsToggle = null!;
     [UIObject("excluded-rows")]
     private readonly GameObject excludedRows = null!;
     [UIObject("included-rows")]
@@ -82,6 +77,18 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
     [UIValue("categories")]
     public List<object> Categories => CategoryNames;
 
+    [UIValue("type-enabled")]
+    public bool TypeEnabled
+    {
+        get => SelectedRules.Enabled;
+        set
+        {
+            SelectedRules.Enabled = value;
+            foreach (string property in InteractableProperties)
+                NotifyChanged(property);
+        }
+    }
+
     [UIValue("apply-to-ranked-text")]
     public string ApplyToRankedText => $"Apply to {MenuText.Ranked} maps";
 
@@ -90,30 +97,6 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
 
     [UIValue("ranked-hint")]
     public string RankedHint => $"Applies IE to ranked {MenuText.MapsName(selectedCategory)}. Requires SongDetailsCache.";
-
-    [UIValue("force-all-effects")]
-    public bool ForceAllEffects { get => SelectedRules.ForceAllEffects; set => SelectedRules.ForceAllEffects = value; }
-
-    // Shown on and greyed out for Chroma maps, which color their own lights.
-    [UIValue("force-intended-colors")]
-    public bool ForceIntendedColors
-    {
-        get => !ColorsInteractable || SelectedRules.ForceIntendedColors;
-        set
-        {
-            if (ColorsInteractable)
-                SelectedRules.ForceIntendedColors = value;
-        }
-    }
-
-    [UIValue("colors-interactable")]
-    public bool ColorsInteractable => selectedCategory != MapCategory.Chroma;
-
-    [UIValue("colors-hint")]
-    public string ColorsHint => ColorsInteractable ? IntendedColorsHint : ChromaColorsHint;
-
-    [UIValue("force-map-environment")]
-    public bool ForceMapEnvironment { get => SelectedRules.ForceMapEnvironment; set => SelectedRules.ForceMapEnvironment = value; }
 
     [UIValue("force-full-brightness")]
     public bool ForceFullBrightness { get => SelectedRules.ForceFullBrightness; set => SelectedRules.ForceFullBrightness = value; }
@@ -136,17 +119,18 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
     public bool ShowInSettingsSetter { get => config.ShowInSettingsSetter; set => config.ShowInSettingsSetter = value; }
 
     // ---- Optional mods (grey out their toggles when missing) ----
-    [UIValue("beat-saber-plus-available")]
-    public bool BeatSaberPlusAvailable => beatSaberPlusLights.IsAvailable;
-
     [UIValue("settings-setter-available")]
     public bool SettingsSetterAvailable => settingsSetterPrompt.IsAvailable;
 
     [UIValue("multiplayer-plus-available")]
     public bool MultiplayerPlusAvailable => InstalledMods.MultiplayerPlus;
 
-    [UIValue("song-details-cache-available")]
-    public bool SongDetailsCacheAvailable => InstalledMods.SongDetailsCache;
+    // Also greyed out while the picked map type is turned off.
+    [UIValue("ranked-interactable")]
+    public bool RankedInteractable => SelectedRules.Enabled && InstalledMods.SongDetailsCache;
+
+    [UIValue("brightness-interactable")]
+    public bool BrightnessInteractable => SelectedRules.Enabled && beatSaberPlusLights.IsAvailable;
 
     // ---- Map lists set with the IE button ----
     [UIValue("exclusions-text")]
@@ -227,11 +211,7 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
     }
 
     // Hints that depend on the picked map type.
-    private void UpdateHints()
-    {
-        SetHoverHint(rankedToggle, RankedHint);
-        SetHoverHint(colorsToggle, ColorsHint);
-    }
+    private void UpdateHints() => SetHoverHint(rankedToggle, RankedHint);
 
     private static void SetHoverHint(GameObject? setting, string text)
     {
