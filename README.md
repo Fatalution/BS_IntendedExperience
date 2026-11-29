@@ -69,8 +69,6 @@ Every setting and where to find things in game is in [USAGE.md](USAGE.md).
 | 1.40.8 | 4.3.0+ | 1.12.5+ | 3.2.1+ | 3.15.3+ |
 | 1.29.1 | 4.3.0+ | 1.6.10+ | 3.1.2+ | 3.11.1+ |
 
-1.29.1 is supported by 0.4.0 only and won't get further updates.
-
 Optional:
 
 - Heck for Settings Setter support
