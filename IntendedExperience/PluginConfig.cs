@@ -1,15 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using System.Runtime.CompilerServices;
 using IPA.Config.Stores;
 using IPA.Config.Stores.Attributes;
 using IPA.Config.Stores.Converters;
-using IPA.Utilities;
 using IntendedExperience.Core;
 using JetBrains.Annotations;
-using Newtonsoft.Json.Linq;
 
 [assembly: InternalsVisibleTo(GeneratedStore.AssemblyVisibilityTarget)]
 
@@ -54,76 +50,40 @@ internal class PluginConfig
         MapCategory.Modcharts => Modcharts,
         _ => Gls
     };
-}
-
-/// <summary>The rules applied to one type of map.</summary>
-internal class RuleSet
-{
-    /// <summary>IE sets all effects, the map's environment and the intended colors for this type.</summary>
-    public virtual bool Enabled { get; set; } = true;
-    public virtual bool ApplyToRanked { get; set; } = true;
-    public virtual bool ForceFullBrightness { get; set; } = true;
-}
-
-/// <summary>
-/// Carries over rule sets saved with separate effects, environment and colors toggles: a map type stays enabled if
-/// any of them was on.
-/// </summary>
-internal static class PluginConfigMigration
-{
-    // ---- Old rule set keys ----
-    private const string EffectsKey = "ForceAllEffects";
-    private const string EnvironmentKey = "ForceMapEnvironment";
-    private const string ColorsKey = "ForceIntendedColors";
-
-    private static readonly string[] LegacyKeys = { EffectsKey, EnvironmentKey, ColorsKey };
-    // Chroma maps color their own lights, so their colors toggle never changed anything.
-    private static readonly string[] ChromaLegacyKeys = { EffectsKey, EnvironmentKey };
-
-    private static readonly Dictionary<string, Func<PluginConfig, RuleSet>> RuleSets = new()
-    {
-        { nameof(PluginConfig.Gls), config => config.Gls },
-        { nameof(PluginConfig.Chroma), config => config.Chroma },
-        { nameof(PluginConfig.Modcharts), config => config.Modcharts }
-    };
 
     /// <summary>
-    /// Reads the saved file before BSIPA loads it (and drops the old keys), returning each old rule set's
-    /// <see cref="RuleSet.Enabled"/> by property name.
+    /// IE is on for a map type while any of its effects, environment or colors rules is. Chroma maps color their own
+    /// lights, so their colors rule doesn't count.
     /// </summary>
-    public static Dictionary<string, bool> ReadLegacyRules(string configName)
+    public bool IsEnabled(MapCategory category)
     {
-        var enabledByRuleSet = new Dictionary<string, bool>();
-        string path = Path.Combine(UnityGame.UserDataPath, configName + ".json");
-        if (!File.Exists(path))
-            return enabledByRuleSet;
-
-        try
-        {
-            var root = JObject.Parse(File.ReadAllText(path));
-            foreach (string name in RuleSets.Keys)
-            {
-                if (root[name] is not JObject rules || rules.ContainsKey(nameof(RuleSet.Enabled))
-                    || !LegacyKeys.Any(rules.ContainsKey))
-                    continue;
-
-                var keys = name == nameof(PluginConfig.Chroma) ? ChromaLegacyKeys : LegacyKeys;
-                enabledByRuleSet[name] = keys.Any(key => rules.Value<bool?>(key) ?? true);
-            }
-        }
-        catch (Exception e)
-        {
-            Plugin.Log.Warn($"Couldn't read old settings: {e.Message}");
-        }
-        return enabledByRuleSet;
+        var rules = RulesFor(category);
+        return rules.ForceAllEffects || rules.ForceMapEnvironment
+                                     || (category != MapCategory.Chroma && rules.ForceIntendedColors);
     }
 
-    public static void Apply(PluginConfig config, Dictionary<string, bool> enabledByRuleSet)
+    public void SetEnabled(MapCategory category, bool enabled)
     {
-        foreach (var pair in enabledByRuleSet.Where(pair => !pair.Value))
-        {
-            RuleSets[pair.Key](config).Enabled = false;
-            Plugin.Log.Info($"Old settings had every rule off for {pair.Key}, so it's now disabled.");
-        }
+        var rules = RulesFor(category);
+        rules.ForceAllEffects = enabled;
+        rules.ForceMapEnvironment = enabled;
+        rules.ForceIntendedColors = enabled;
     }
+
+    /// <summary>Sets each type's effects, environment and colors rules to its combined value.</summary>
+    public void UnifyRules()
+    {
+        foreach (MapCategory category in Enum.GetValues(typeof(MapCategory)))
+            SetEnabled(category, IsEnabled(category));
+    }
+}
+
+/// <summary>The rules applied to one type of map; effects, environment and colors are set together.</summary>
+internal class RuleSet
+{
+    public virtual bool ApplyToRanked { get; set; } = true;
+    public virtual bool ForceAllEffects { get; set; } = true;
+    public virtual bool ForceIntendedColors { get; set; } = true;
+    public virtual bool ForceMapEnvironment { get; set; } = true;
+    public virtual bool ForceFullBrightness { get; set; } = true;
 }

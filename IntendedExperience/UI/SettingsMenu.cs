@@ -80,10 +80,10 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
     [UIValue("type-enabled")]
     public bool TypeEnabled
     {
-        get => SelectedRules.Enabled;
+        get => config.IsEnabled(selectedCategory);
         set
         {
-            SelectedRules.Enabled = value;
+            config.SetEnabled(selectedCategory, value);
             foreach (string property in InteractableProperties)
                 NotifyChanged(property);
         }
@@ -127,10 +127,10 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
 
     // Also greyed out while the picked map type is turned off.
     [UIValue("ranked-interactable")]
-    public bool RankedInteractable => SelectedRules.Enabled && InstalledMods.SongDetailsCache;
+    public bool RankedInteractable => TypeEnabled && InstalledMods.SongDetailsCache;
 
     [UIValue("brightness-interactable")]
-    public bool BrightnessInteractable => SelectedRules.Enabled && beatSaberPlusLights.IsAvailable;
+    public bool BrightnessInteractable => TypeEnabled && beatSaberPlusLights.IsAvailable;
 
     // ---- Map lists set with the IE button ----
     [UIValue("exclusions-text")]

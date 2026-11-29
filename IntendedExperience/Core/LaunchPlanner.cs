@@ -105,7 +105,7 @@ internal class LaunchPlanner
             return new MapStatus(null, ranked, false, false);
 
         var rules = config.RulesFor(category);
-        if (!rules.Enabled)
+        if (!config.IsEnabled(category))
             return new MapStatus(category, ranked, false, false, TypeTurnedOff: true);
 
         // Until SongDetailsCache has loaded, a custom map might be ranked, so the ranked skips below apply to it too.

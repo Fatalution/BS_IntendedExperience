@@ -95,10 +95,6 @@
             <Private>false</Private>
         </Reference>
         <Reference Include="mscorlib"/>
-        <Reference Include="Newtonsoft.Json">
-            <HintPath>$(BeatSaberDir)\Libs\Newtonsoft.Json.dll</HintPath>
-            <Private>false</Private>
-        </Reference>
         <Reference Include="SiraUtil">
             <HintPath>$(BeatSaberDir)\Plugins\SiraUtil.dll</HintPath>
             <Private>false</Private>
