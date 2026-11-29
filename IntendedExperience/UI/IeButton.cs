@@ -3,6 +3,7 @@ using System.ComponentModel;
 using BeatSaberMarkupLanguage;
 using BeatSaberMarkupLanguage.Attributes;
 using HMUI;
+using IntendedExperience.Core;
 using JetBrains.Annotations;
 using UnityEngine;
 using Zenject;
@@ -24,6 +25,7 @@ internal class IeButton : IInitializable, IDisposable, INotifyPropertyChanged
 
     private readonly BSMLParser bsmlParser;
     private readonly LaunchPreview launchPreview;
+    private readonly MasterSwitch masterSwitch;
     private readonly StandardLevelDetailViewController levelDetailViewController;
 
     [UIObject("ie-button")]
@@ -36,11 +38,12 @@ internal class IeButton : IInitializable, IDisposable, INotifyPropertyChanged
 
     private string HintText => launchPreview.ButtonOn ? OnHint : OffHint;
 
-    public IeButton(BSMLParser bsmlParser, LaunchPreview launchPreview,
+    public IeButton(BSMLParser bsmlParser, LaunchPreview launchPreview, MasterSwitch masterSwitch,
         StandardLevelDetailViewController levelDetailViewController)
     {
         this.bsmlParser = bsmlParser;
         this.launchPreview = launchPreview;
+        this.masterSwitch = masterSwitch;
         this.levelDetailViewController = levelDetailViewController;
     }
 
@@ -50,22 +53,27 @@ internal class IeButton : IInitializable, IDisposable, INotifyPropertyChanged
         var buttonRow = levelDetailView.actionButton.transform.parent.gameObject;
         bsmlParser.Parse(Utilities.GetResourceContent(typeof(IeButton).Assembly, ResourcePath), buttonRow, this);
         launchPreview.Changed += Refresh;
+        masterSwitch.Changed += Refresh;
         Refresh();
     }
 
-    public void Dispose() => launchPreview.Changed -= Refresh;
+    public void Dispose()
+    {
+        launchPreview.Changed -= Refresh;
+        masterSwitch.Changed -= Refresh;
+    }
 
     [UsedImplicitly]
     [UIAction("toggle")]
     private void Toggle() => launchPreview.ToggleButton();
 
-    // Only shown for maps the mod can affect (GLS maps, Chroma maps and modcharts), including ranked maps whose
-    // type is turned off for ranked maps.
+    // Only shown while IE is on, for maps it can affect (GLS maps, Chroma maps and modcharts), including ranked maps
+    // whose type is turned off for ranked maps.
     private void Refresh()
     {
         if (ieButton != null)
         {
-            ieButton.SetActive(launchPreview.Qualifies || launchPreview.RankedTurnedOff);
+            ieButton.SetActive(masterSwitch.Enabled && (launchPreview.Qualifies || launchPreview.RankedTurnedOff));
             var hoverHint = ieButton.GetComponent<HoverHint>();
             if (hoverHint != null)
             {
