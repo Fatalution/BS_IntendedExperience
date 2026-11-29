@@ -5,22 +5,28 @@
     <!-- Hidden while the mod is disabled. -->
     <vertical id="settings-body" vertical-fit="PreferredSize" horizontal-fit="Unconstrained"
               child-control-width="true" child-expand-width="true">
-        <!-- Gap before each section. One set of toggles for the map type picked above them; the others are
-             greyed out while the type is turned off. -->
+        <!-- Gap before each section. One set of toggles for the map type picked above them; the rest are
+             greyed out and shown off while the type is turned off. -->
         <horizontal pref-height="1"/>
         <horizontal pref-height="8" child-control-width="true" child-expand-width="true">
             <text-segments contents="categories" select-cell="select-category"/>
         </horizontal>
-        <toggle-setting text="Enable Intended Experience" value="type-enabled" bind-value="true" apply-on-change="true"
-                        hover-hint="Enables all effects and uses the intended colors and environment."/>
-        <toggle-setting id="ranked-toggle" text="~apply-to-ranked-text" value="apply-to-ranked" bind-value="true" apply-on-change="true"
-                        interactable="~ranked-interactable"
-                        hover-hint="~ranked-hint"/>
-        <toggle-setting text="Set Effects Brightness to 100%" value="force-full-brightness" bind-value="true" apply-on-change="true"
-                        interactable="~brightness-interactable"
-                        hover-hint="Reverts the BeatSaberPlus effects brightness override to 100%. Requires BeatSaberPlus GameTweaker."/>
+        <toggle-setting text="Apply Intended Experience" value="type-enabled" bind-value="true" apply-on-change="true"
+                        hover-hint="Enables all effects and uses the intended effects colors and environment."/>
+        <vertical id="type-rules" vertical-fit="PreferredSize" horizontal-fit="Unconstrained"
+                  child-control-width="true" child-expand-width="true">
+            <toggle-setting id="ranked-toggle" text="~apply-to-ranked-text" value="apply-to-ranked" bind-value="true" apply-on-change="true"
+                            interactable="~ranked-interactable"
+                            hover-hint="~ranked-hint"/>
+            <toggle-setting text="Set Effects Brightness to 100%" value="force-full-brightness" bind-value="true" apply-on-change="true"
+                            interactable="~brightness-interactable"
+                            hover-hint="Reverts the BeatSaberPlus effects brightness override to 100%. Requires BeatSaberPlus GameTweaker."/>
+        </vertical>
 
         <horizontal pref-height="3"/>
+        <horizontal pref-height="6">
+            <text text="Replays and Multiplayer+" font-size="4" color="#AAAAAA" word-wrapping="false"/>
+        </horizontal>
         <toggle-setting text="Apply to replays" value="apply-to-replays" apply-on-change="true"
                         hover-hint="Applies IE's changes to BeatLeader and ScoreSaber replays too."/>
         <toggle-setting text="Apply in Multiplayer+" value="apply-in-multiplayer-plus" apply-on-change="true"

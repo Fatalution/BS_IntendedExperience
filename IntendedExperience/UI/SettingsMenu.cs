@@ -5,12 +5,14 @@ using System.ComponentModel;
 using System.Linq;
 using BeatSaberMarkupLanguage;
 using BeatSaberMarkupLanguage.Attributes;
+using BeatSaberMarkupLanguage.Components.Settings;
 using BeatSaberMarkupLanguage.Settings;
 using HMUI;
 using IntendedExperience.Compat;
 using IntendedExperience.Core;
 using JetBrains.Annotations;
 using SongCore;
+using TMPro;
 using UnityEngine;
 using Zenject;
 
@@ -28,17 +30,18 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
 #endif
     private const string ResourcePath = "IntendedExperience.UI.SettingsMenu.bsml";
     private const string RowResourcePath = "IntendedExperience.UI.MapRow.bsml";
+    // Opacity of the type's other toggle labels while it's turned off.
+    private const float TurnedOffLabelAlpha = 0.5f;
 
     // ---- Map type switch: cells in MapCategory order ----
     private static readonly List<object> CategoryNames = new() { "GLS Maps", "Modcharts", "Chroma Maps" };
-    // Bound values that follow the picked map type.
-    private static readonly string[] RuleProperties =
+    // Bound values that follow the picked type's Apply toggle: shown off and greyed out while it's off.
+    private static readonly string[] TypeRuleProperties =
     {
-        nameof(TypeEnabled), nameof(ApplyToRanked), nameof(ForceFullBrightness), nameof(RankedInteractable),
-        nameof(BrightnessInteractable)
+        nameof(ApplyToRanked), nameof(ForceFullBrightness), nameof(RankedInteractable), nameof(BrightnessInteractable)
     };
-    // Bound values that follow the picked type's Enabled toggle.
-    private static readonly string[] InteractableProperties = { nameof(RankedInteractable), nameof(BrightnessInteractable) };
+    // Bound values that follow the picked map type.
+    private static readonly string[] RuleProperties = TypeRuleProperties.Prepend(nameof(TypeEnabled)).ToArray();
 
     // ---- Services ----
     private readonly BSMLSettings bsmlSettings;
@@ -54,6 +57,8 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
     // ---- Parsed objects ----
     [UIObject("settings-body")]
     private readonly GameObject settingsBody = null!;
+    [UIObject("type-rules")]
+    private readonly GameObject typeRules = null!;
     [UIObject("ranked-toggle")]
     private readonly GameObject rankedToggle = null!;
     [UIObject("excluded-rows")]
@@ -61,6 +66,8 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
     [UIObject("included-rows")]
     private readonly GameObject includedRows = null!;
 
+    // The type's other toggle labels, dimmed while it's turned off (the toggles grey out themselves).
+    private TextMeshProUGUI[] typeRuleLabels = Array.Empty<TextMeshProUGUI>();
     private MapCategory selectedCategory = MapCategory.Gls;
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -84,22 +91,40 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
         set
         {
             config.SetEnabled(selectedCategory, value);
-            foreach (string property in InteractableProperties)
+            foreach (string property in TypeRuleProperties)
                 NotifyChanged(property);
+            UpdateTypeRulesState();
         }
     }
 
     [UIValue("apply-to-ranked-text")]
     public string ApplyToRankedText => $"Apply to {MenuText.Ranked} maps";
 
+    // Shown off while the type is turned off; the saved value is kept for when it's back on.
     [UIValue("apply-to-ranked")]
-    public bool ApplyToRanked { get => SelectedRules.ApplyToRanked; set => SelectedRules.ApplyToRanked = value; }
+    public bool ApplyToRanked
+    {
+        get => TypeEnabled && SelectedRules.ApplyToRanked;
+        set
+        {
+            if (TypeEnabled)
+                SelectedRules.ApplyToRanked = value;
+        }
+    }
 
     [UIValue("ranked-hint")]
     public string RankedHint => $"Applies IE to ranked {MenuText.MapsName(selectedCategory)}. Requires SongDetailsCache.";
 
     [UIValue("force-full-brightness")]
-    public bool ForceFullBrightness { get => SelectedRules.ForceFullBrightness; set => SelectedRules.ForceFullBrightness = value; }
+    public bool ForceFullBrightness
+    {
+        get => TypeEnabled && SelectedRules.ForceFullBrightness;
+        set
+        {
+            if (TypeEnabled)
+                SelectedRules.ForceFullBrightness = value;
+        }
+    }
 
     // ---- Other launchers ----
     [UIValue("apply-to-replays")]
@@ -180,7 +205,9 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
     [UIAction("#post-parse")]
     private void PostParse()
     {
+        typeRuleLabels = typeRules.GetComponentsInChildren<ToggleSetting>(true).Select(LabelOf).ToArray();
         UpdateBodyVisibility();
+        UpdateTypeRulesState();
         UpdateHints();
         OnExclusionsChanged();
     }
@@ -199,6 +226,19 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
             settingsBody.SetActive(masterSwitch.Enabled);
     }
 
+    // The picked type's other toggles stay in place, greyed out while it's turned off.
+    private void UpdateTypeRulesState()
+    {
+        foreach (var label in typeRuleLabels)
+            label.alpha = TypeEnabled ? 1f : TurnedOffLabelAlpha;
+    }
+
+#if GAME_1_29
+    private static TextMeshProUGUI LabelOf(ToggleSetting setting) => setting.text;
+#else
+    private static TextMeshProUGUI LabelOf(ToggleSetting setting) => setting.TextMesh;
+#endif
+
     // The toggles re-read the picked type's rules.
     [UsedImplicitly]
     [UIAction("select-category")]
@@ -207,6 +247,7 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
         selectedCategory = (MapCategory)index;
         foreach (string property in RuleProperties)
             NotifyChanged(property);
+        UpdateTypeRulesState();
         UpdateHints();
     }
 

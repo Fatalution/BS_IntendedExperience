@@ -10,7 +10,7 @@ Found in Mod Settings → Intended Experience.
 
 Pick GLS Maps, Modcharts or Chroma Maps at the top. The toggles below it belong to the picked type. A map that fits more than one type uses the most specific one: modchart, then Chroma, then GLS.
 
-- **Enable Intended Experience:** switches Off / No Flickering to All Effects, turns off your environment override and uses the intended colors. When it's off, IE leaves maps of this type alone.
+- **Apply Intended Experience:** switches Off / No Flickering to All Effects, turns off your environment override and uses the intended colors. When it's off, IE leaves maps of this type alone and the two toggles below are greyed out.
 - **Apply to ranked maps:** also changes settings for maps ranked on ScoreSaber or BeatLeader. When it's off, the IE button can still turn IE on for one ranked map.
 - **Set Effects Brightness to 100%:** resets BeatSaberPlus GameTweaker's brightness override. Off by default for Chroma maps.
 
