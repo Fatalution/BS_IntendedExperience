@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using BeatSaberMarkupLanguage.Components;
 using HMUI;
 using JetBrains.Annotations;
 using SiraUtil.Affinity;
@@ -112,6 +113,25 @@ internal class PlayButtonTint : IInitializable, IDisposable, IAffinity
 
         foreach (var colors in originalColors)
             colors.ApplyTint();
+    }
+
+    // BSML copies the Play button's live background for its "panel-top-gradient" backgrounds, so hide the tint meanwhile.
+    [AffinityPatch(typeof(Backgroundable), nameof(Backgroundable.ApplyBackground))]
+    [UsedImplicitly]
+    [AffinityPrefix]
+    private void BackgroundAppliedPrefix()
+    {
+        foreach (var colors in originalColors)
+            colors.Restore();
+    }
+
+    [AffinityPatch(typeof(Backgroundable), nameof(Backgroundable.ApplyBackground))]
+    [UsedImplicitly]
+    [AffinityPostfix]
+    private void BackgroundAppliedPostfix()
+    {
+        if (hoverHint != null)
+            Refresh();
     }
 
     private static Color WithTintHue(Color color)
