@@ -57,7 +57,7 @@ Intended Experience switches the relevant settings for these maps and puts every
 
 **Settings**
 
-<img width="1587" height="889" alt="image" src="https://github.com/user-attachments/assets/e1d344d6-8440-4aa6-a738-c623697e2ce1" />
+<img width="700" alt="Intended Experience settings" src="https://github.com/user-attachments/assets/e1d344d6-8440-4aa6-a738-c623697e2ce1" />
 
 Every setting and where to find things in game is in [USAGE.md](USAGE.md).
 
