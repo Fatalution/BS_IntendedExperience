@@ -21,7 +21,7 @@ internal class PluginConfig
     [NonNullable]
     public virtual RuleSet Gls { get; set; } = new();
     [NonNullable]
-    public virtual RuleSet Chroma { get; set; } = new() { ForceFullBrightness = false };
+    public virtual RuleSet Chroma { get; set; } = new();
     [NonNullable]
     public virtual RuleSet Modcharts { get; set; } = new();
 

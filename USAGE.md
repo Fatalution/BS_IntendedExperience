@@ -12,7 +12,7 @@ Pick GLS Maps, Modcharts or Chroma Maps at the top. The toggles below it belong 
 
 - **Apply Intended Experience:** switches Effects to All Effects, turns off your environment override and uses the intended colors. If this toggle is off, IE won't apply to the selected map type, and the toggles below are greyed out.
 - **Apply to ranked maps:** also changes settings for maps ranked on ScoreSaber or BeatLeader. Filters out all the ranked maps if disabled.
-- **Set Effects Brightness to 100%:** resets BeatSaberPlus GameTweaker's brightness override. Off by default for Chroma maps.
+- **Set Effects Brightness to 100%:** resets BeatSaberPlus GameTweaker's brightness override.
 
 > [!NOTE]
 > - You can use the IE button next to Play to overrule "Apply to ranked maps" per map.
