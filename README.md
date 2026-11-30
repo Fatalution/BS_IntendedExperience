@@ -57,7 +57,7 @@ Intended Experience switches the relevant settings for these maps and puts every
 
 **Settings**
 
-<img width="700" alt="Intended Experience settings" src="https://github.com/user-attachments/assets/e1d344d6-8440-4aa6-a738-c623697e2ce1" />
+<img width="700" alt="Intended Experience settings with the GLS (v3/v4) rules" src="https://github.com/user-attachments/assets/c762bd08-71db-48a9-836b-f34cca53d75c" />
 
 Every setting and where to find things in game is in [USAGE.md](USAGE.md).
 
