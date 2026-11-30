@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel;
+using System.Linq;
 using BeatSaberMarkupLanguage.Attributes;
 using BeatSaberMarkupLanguage.GameplaySetup;
 using IntendedExperience.Core;
@@ -28,8 +29,8 @@ internal class MapTab : IInitializable, IDisposable, INotifyPropertyChanged
 
     // Set by BSML when the tab is first shown.
     [UIComponent("changes-text")]
-    private TextMeshProUGUI? changesTextView = null;
-    private CenteredTextBlock? changesTextBlock;
+    private readonly TextMeshProUGUI changesText = null!;
+    private ChangesTable? changesTable;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -79,8 +80,10 @@ internal class MapTab : IInitializable, IDisposable, INotifyPropertyChanged
         }
     }
 
-    [UIValue("changes-text")]
-    public string ChangesText => AppliesChanges ? launchPreview.Plan.DescribeChanges() : "";
+    // One row per change: the setting, then the change.
+    private (string Left, string Right)[] ChangeRows => AppliesChanges
+        ? launchPreview.Plan.Changes().Select(change => (change.Setting, $"{change.From} -> {change.To}")).ToArray()
+        : Array.Empty<(string, string)>();
 
     private bool AppliesChanges => launchPreview.Map != null && masterSwitch.Enabled && launchPreview.Qualifies
                                    && !launchPreview.Excluded && !launchPreview.Plan.IsEmpty;
@@ -108,15 +111,18 @@ internal class MapTab : IInitializable, IDisposable, INotifyPropertyChanged
 
     [UIAction("#post-parse")]
     [UsedImplicitly]
-    private void PostParse() => changesTextBlock = changesTextView!.gameObject.AddComponent<CenteredTextBlock>();
+    private void PostParse()
+    {
+        changesTable = changesText.gameObject.AddComponent<ChangesTable>();
+        changesTable.SetRows(ChangeRows);
+    }
 
     private void NotifyAllChanged()
     {
         NotifyChanged(nameof(Enabled));
         NotifyChanged(nameof(MapTypeText));
         NotifyChanged(nameof(StatusText));
-        NotifyChanged(nameof(ChangesText));
-        changesTextBlock?.Refresh();
+        changesTable?.SetRows(ChangeRows);
     }
 
     private void NotifyChanged(string propertyName) =>

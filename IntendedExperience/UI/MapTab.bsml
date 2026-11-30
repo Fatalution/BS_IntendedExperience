@@ -18,10 +18,10 @@
                             child-control-width="true" child-expand-width="true">
                     <text text="~status-text" font-size="4" word-wrapping="true" rich-text="true" align="Top"/>
                 </horizontal>
-                <!-- Up to five changes, centred as a block in code. -->
+                <!-- Up to five changes in two columns, filled in by ChangesTable. -->
                 <vertical pref-height="27" vertical-fit="Unconstrained" horizontal-fit="Unconstrained" child-control-height="true"
                           child-expand-height="true" child-control-width="true" child-expand-width="true">
-                    <text id="changes-text" text="~changes-text" font-size="4" word-wrapping="true" rich-text="true" align="TopLeft"/>
+                    <text id="changes-text" text="" font-size="4" word-wrapping="false" rich-text="true" align="TopLeft"/>
                 </vertical>
             </vertical>
         </vertical>
