@@ -137,14 +137,14 @@ internal class LaunchPlanner
         return cachedData;
     }
 
-    // The most specific category wins: modchart, then Chroma, then GLS.
+    // Modcharts first. A map on a GLS environment is GLS even with Chroma listed, e.g. only to bring up Settings Setter.
     private static MapCategory? DetectCategory(MapDifficulty map, EnvironmentInfoSO? environment)
     {
         if (SongCoreRequirements.IsModchart(map))
             return MapCategory.Modcharts;
-        if (InstalledMods.Chroma && SongCoreRequirements.UsesChroma(map))
-            return MapCategory.Chroma;
-        return UsesGroupLighting(environment) ? MapCategory.Gls : null;
+        if (UsesGroupLighting(environment))
+            return MapCategory.Gls;
+        return InstalledMods.Chroma && SongCoreRequirements.UsesChroma(map) ? MapCategory.Chroma : null;
     }
 
     // Only group-lighting (v3+) environments, i.e. Weave and newer, define light groups.

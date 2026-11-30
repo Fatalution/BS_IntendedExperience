@@ -8,7 +8,7 @@ Found in Mod Settings → Intended Experience.
 
 ### Map Types
 
-Pick GLS (v3/v4), Modcharts or Chroma at the top. The toggles below it belong to the picked type. A map that fits more than one type uses the most specific one: modchart, then Chroma, then GLS.
+Pick GLS (v3/v4), Modcharts or Chroma at the top. The toggles below it belong to the picked type. A modchart always counts as a modchart. Otherwise, a map on a GLS environment counts as GLS, even if it lists Chroma (e.g. only to bring up Settings Setter).
 
 - **Apply Intended Experience:** switches Effects to All Effects, turns off your environment override and uses the intended colors. If this toggle is off, IE won't apply to the selected map type, and the toggles below are greyed out.
 - **Apply to ranked maps:** also changes settings for maps ranked on ScoreSaber or BeatLeader. Filters out all the ranked maps if disabled.
