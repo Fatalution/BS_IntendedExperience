@@ -3,7 +3,6 @@ using System.ComponentModel;
 using BeatSaberMarkupLanguage;
 using BeatSaberMarkupLanguage.Attributes;
 using HMUI;
-using IntendedExperience.Core;
 using JetBrains.Annotations;
 using UnityEngine;
 using UnityEngine.UI;
@@ -28,27 +27,37 @@ internal class IeButton : IInitializable, IDisposable, INotifyPropertyChanged
 
     private readonly BSMLParser bsmlParser;
     private readonly LaunchPreview launchPreview;
-    private readonly MasterSwitch masterSwitch;
     private readonly StandardLevelDetailViewController levelDetailViewController;
+    private readonly HoverHintController hoverHintController;
     private readonly DiContainer container;
 
     [UIObject("ie-button")]
     private readonly GameObject ieButton = null!;
 
+    private HoverHint? hoverHint;
+    // Set by a click; the next refresh redraws the hint under the pointer with the new text.
+    private bool hintRefreshPending;
+
     public event PropertyChangedEventHandler? PropertyChanged;
+
+    // Only shown while IE is on, for maps it can affect (GLS maps, Chroma maps and modcharts), including ranked maps
+    // whose type is turned off for ranked maps.
+    [UIValue("button-visible")]
+    public bool ButtonVisible => launchPreview.Enabled && (launchPreview.Qualifies || launchPreview.RankedTurnedOff);
 
     [UIValue("button-text")]
     public string ButtonText => launchPreview.ButtonOn ? OnText : OffText;
 
     private string HintText => launchPreview.ButtonOn ? OnHint : OffHint;
 
-    public IeButton(BSMLParser bsmlParser, LaunchPreview launchPreview, MasterSwitch masterSwitch,
-        StandardLevelDetailViewController levelDetailViewController, DiContainer container)
+    public IeButton(BSMLParser bsmlParser, LaunchPreview launchPreview,
+        StandardLevelDetailViewController levelDetailViewController, HoverHintController hoverHintController,
+        DiContainer container)
     {
         this.bsmlParser = bsmlParser;
         this.launchPreview = launchPreview;
-        this.masterSwitch = masterSwitch;
         this.levelDetailViewController = levelDetailViewController;
+        this.hoverHintController = hoverHintController;
         this.container = container;
     }
 
@@ -57,6 +66,7 @@ internal class IeButton : IInitializable, IDisposable, INotifyPropertyChanged
         var levelDetailView = levelDetailViewController.GetComponentInChildren<StandardLevelDetailView>(true);
         var buttonRow = levelDetailView.actionButton.transform.parent.gameObject;
         bsmlParser.Parse(Utilities.GetResourceContent(typeof(IeButton).Assembly, ResourcePath), buttonRow, this);
+        hoverHint = ieButton.GetComponent<HoverHint>();
 
         // Ignored by the row's layout so the row (and other mods' buttons in it) keeps its width.
         var pin = ieButton.AddComponent<PinRightOf>();
@@ -66,7 +76,6 @@ internal class IeButton : IInitializable, IDisposable, INotifyPropertyChanged
         AddOwnRaycaster(buttonRow);
 
         launchPreview.Changed += Refresh;
-        masterSwitch.Changed += Refresh;
         Refresh();
     }
 
@@ -84,27 +93,33 @@ internal class IeButton : IInitializable, IDisposable, INotifyPropertyChanged
     public void Dispose()
     {
         launchPreview.Changed -= Refresh;
-        masterSwitch.Changed -= Refresh;
     }
 
     [UsedImplicitly]
     [UIAction("toggle")]
-    private void Toggle() => launchPreview.ToggleButton();
+    private void Toggle()
+    {
+        hintRefreshPending = true;
+        launchPreview.ToggleButton();
+    }
 
-    // Only shown while IE is on, for maps it can affect (GLS maps, Chroma maps and modcharts), including ranked maps
-    // whose type is turned off for ranked maps.
+    // BSML's bound hover-hint would add a new hint on every change, so the existing one is updated here.
     private void Refresh()
     {
-        if (ieButton != null)
+        if (hoverHint != null)
         {
-            ieButton.SetActive(masterSwitch.Enabled && (launchPreview.Qualifies || launchPreview.RankedTurnedOff));
-            var hoverHint = ieButton.GetComponent<HoverHint>();
-            if (hoverHint != null)
-            {
-                hoverHint.enabled = launchPreview.ShowTooltips;
-                hoverHint.text = HintText;
-            }
+            // A disabled hint gets no pointer events.
+            hoverHint.enabled = launchPreview.ShowTooltips;
+            hoverHint.text = HintText;
+            // The game reads a hint's text only when the pointer enters.
+            if (hintRefreshPending && hoverHint.enabled)
+                hoverHintController.ShowHint(hoverHint);
         }
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ButtonText)));
+        hintRefreshPending = false;
+        NotifyChanged(nameof(ButtonVisible));
+        NotifyChanged(nameof(ButtonText));
     }
+
+    private void NotifyChanged(string propertyName) =>
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 }

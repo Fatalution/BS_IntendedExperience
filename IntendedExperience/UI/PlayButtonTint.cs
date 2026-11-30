@@ -102,10 +102,11 @@ internal class PlayButtonTint : IInitializable, IDisposable, IAffinity
             return;
 
         // Also runs when the menu reappears, so settings changed meanwhile apply here.
-        // A disabled hint gets no pointer events, so it only shows while the button is tinted.
-        hoverHint.enabled = IsTinted && launchPreview.ShowTooltips;
-        hoverHint.text = launchPreview.ShownInSettingsSetter
-            ? SettingsSetterHint
+        // A disabled hint gets no pointer events. An untinted button keeps it enabled with empty text (never shown):
+        // disabling a hint closes any open one, e.g. the IE button's hint while it's clicked.
+        hoverHint.enabled = launchPreview.ShowTooltips;
+        hoverHint.text = !IsTinted ? string.Empty
+            : launchPreview.ShownInSettingsSetter ? SettingsSetterHint
             : $"{HintHeader}\n{launchPreview.Plan.DescribeChanges()}";
 
         if (!IsTinted)
