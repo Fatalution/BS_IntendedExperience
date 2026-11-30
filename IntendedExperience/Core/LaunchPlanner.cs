@@ -62,7 +62,7 @@ internal class LaunchPlanner
     /// </param>
     public LaunchPlan Plan(MapDifficulty map, LaunchSettings settings, bool settingsSetterApplies = true)
     {
-        if (!config.Enabled || mapExclusions.IsExcluded(map.LevelId))
+        if (mapExclusions.IsExcluded(map.LevelId))
             return default;
 
         var status = Status(map);

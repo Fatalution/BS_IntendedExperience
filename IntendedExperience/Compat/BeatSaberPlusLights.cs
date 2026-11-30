@@ -89,6 +89,16 @@ internal class BeatSaberPlusLights : IDisposable
     /// <summary>Forces 100% brightness for level starts until turned off; GameTweaker's config is untouched.</summary>
     public void SetForceFullBrightness(bool force) => forceFullBrightness = force && IsAvailable;
 
+    /// <summary>Stops forcing 100% and reloads GameTweaker's own brightness, if it was forced.</summary>
+    public void StopForcing()
+    {
+        if (!forceFullBrightness)
+            return;
+
+        forceFullBrightness = false;
+        Refresh();
+    }
+
     /// <summary>
     /// Reloads GameTweaker's brightness now. It only does that itself for launches through the menu's Play button,
     /// so other launches (e.g. BeatLeader replays) would keep the previous map's value.

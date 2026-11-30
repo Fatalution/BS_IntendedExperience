@@ -20,6 +20,9 @@ internal class LaunchPreview : ITickable
 
     public event Action? Changed;
 
+    /// <summary>IE is on (the master switch). While it's off, the map is still described but nothing is planned.</summary>
+    public bool Enabled { get; private set; }
+
     public MapDifficulty? Map { get; private set; }
     public LaunchPlan Plan { get; private set; }
     public bool Excluded { get; private set; }
@@ -71,23 +74,29 @@ internal class LaunchPreview : ITickable
         if (!levelDetailViewController.isActivated)
             return;
 
+        bool enabled = config.Enabled;
         var map = SelectedMap();
         LaunchPlan plan = default;
         MapStatus mapStatus = default;
         bool excluded = false, included = false, shownInSettingsSetter = false;
         if (map is { } selected)
         {
-            plan = launchPlanner.Plan(selected, LaunchSettings.FromPlayerData(playerDataModel.playerData));
             mapStatus = launchPlanner.Status(selected);
             excluded = mapExclusions.IsExcluded(selected.LevelId);
             included = mapExclusions.IsIncluded(selected.LevelId);
-            shownInSettingsSetter = settingsSetterPrompt.WillShowChangesFor(selected);
+            // The master switch's check for the menu: the map is described either way, IE's changes only while on.
+            if (enabled)
+            {
+                plan = launchPlanner.Plan(selected, LaunchSettings.FromPlayerData(playerDataModel.playerData));
+                shownInSettingsSetter = settingsSetterPrompt.WillShowChangesFor(selected);
+            }
         }
         bool showTooltips = config.ShowTooltips;
-        if (map == Map && plan == Plan && mapStatus == status && excluded == Excluded && included == Included
-            && shownInSettingsSetter == ShownInSettingsSetter && showTooltips == ShowTooltips)
+        if (enabled == Enabled && map == Map && plan == Plan && mapStatus == status && excluded == Excluded
+            && included == Included && shownInSettingsSetter == ShownInSettingsSetter && showTooltips == ShowTooltips)
             return;
 
+        Enabled = enabled;
         Map = map;
         Plan = plan;
         status = mapStatus;

@@ -40,13 +40,16 @@ internal class SettingsSetterPrompt
         this.heckSettingsSetter = heckSettingsSetter;
     }
 
+    // Both checks below are the master switch's check for Heck's play flow.
+
     /// <summary>The map has its own Settings Setter, whose window appears anyway: IE's rows are added to it.</summary>
     public bool ShowsInMapWindow(MapDifficulty map) =>
-        IsAvailable && CanOfferFor(map) && heckSettingsSetter.GetControlledSettings(map).Present;
+        IsAvailable && config.Enabled && CanOfferFor(map) && heckSettingsSetter.GetControlledSettings(map).Present;
 
     /// <summary>The option is on and the map has no Settings Setter: IE shows its own window instead.</summary>
     public bool ShowsOwnWindow(MapDifficulty map) =>
-        IsAvailable && config.ShowInSettingsSetter && !heckSettingsSetter.GetControlledSettings(map).Present;
+        IsAvailable && config.Enabled && config.ShowInSettingsSetter
+        && !heckSettingsSetter.GetControlledSettings(map).Present;
 
     /// <summary>IE's changes for this map are shown before the level starts, so the player decides on them.</summary>
     public bool WillShowChangesFor(MapDifficulty map) => ShowsInMapWindow(map) || ShowsOwnWindow(map);

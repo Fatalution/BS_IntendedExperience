@@ -124,6 +124,10 @@ internal class HeckSettingsSetterPrompt : IInitializable, IDisposable
         if (parameters is StartMultiplayerLevelParameters)
             return;
 
+        var map = parameters.Map();
+        if (!prompt.ShowsInMapWindow(map))
+            return;
+
         // BeatLeader opens this window before replays but never applies what's accepted in it.
         if (LaunchCallers.IsBeatLeader())
         {
@@ -133,10 +137,6 @@ internal class HeckSettingsSetterPrompt : IInitializable, IDisposable
 
         // Multiplayer+ launches run the Settings Setter without its window and apply IE's changes directly.
         if (LaunchCallers.IsMultiplayerPlus())
-            return;
-
-        var map = parameters.Map();
-        if (!prompt.ShowsInMapWindow(map))
             return;
 
         var changes = launchPlanner.Plan(map, parameters.Settings()).Changes();

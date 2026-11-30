@@ -75,7 +75,8 @@ internal class LevelStartPatch : IInitializable, IDisposable
         ref OverrideEnvironmentSettings? overrideEnvironmentSettings, ref ColorScheme? overrideColorScheme,
         ref GameplayModifiers gameplayModifiers, ref PlayerSpecificSettings playerSpecificSettings)
     {
-        if (active == null)
+        // The master switch's check for launches.
+        if (active == null || !active.config.Enabled)
             return;
 
         var settings = new LaunchSettings(playerSpecificSettings, gameplayModifiers, overrideEnvironmentSettings,
@@ -95,7 +96,8 @@ internal class LevelStartPatch : IInitializable, IDisposable
         ref bool playerOverrideLightshowColors, ref GameplayModifiers gameplayModifiers,
         ref PlayerSpecificSettings playerSpecificSettings)
     {
-        if (active == null)
+        // The master switch's check for launches.
+        if (active == null || !active.config.Enabled)
             return;
 
         var settings = new LaunchSettings(playerSpecificSettings, gameplayModifiers, overrideEnvironmentSettings,
@@ -113,6 +115,9 @@ internal class LevelStartPatch : IInitializable, IDisposable
     // The setup data is reused between launches, so the handler is re-added rather than stacked.
     private static void InitPostfix(StandardLevelScenesTransitionSetupDataSO __instance)
     {
+        if (active == null || !active.config.Enabled)
+            return;
+
         __instance.didFinishEvent -= HandleLevelFinished;
         __instance.didFinishEvent += HandleLevelFinished;
     }
@@ -120,13 +125,18 @@ internal class LevelStartPatch : IInitializable, IDisposable
     private static void InitFinalizer() => active?.RestoreEnvironmentColors();
 
     // A restart replays the same setup without calling Init again, so the overrides stay for it.
+    // Otherwise the handler undoes what IE applied and detaches; launches with IE off don't attach it.
     private static void HandleLevelFinished(StandardLevelScenesTransitionSetupDataSO setupData,
         LevelCompletionResults results)
     {
-        if (active == null || results.levelEndAction == LevelCompletionResults.LevelEndAction.Restart)
+        if (results.levelEndAction == LevelCompletionResults.LevelEndAction.Restart)
             return;
 
-        active.beatSaberPlusLights.SetForceFullBrightness(false);
+        setupData.didFinishEvent -= HandleLevelFinished;
+        if (active == null)
+            return;
+
+        active.beatSaberPlusLights.StopForcing();
         active.settingsSetterPrompt.RestoreAppliedWithoutWindow();
     }
 
@@ -148,7 +158,7 @@ internal class LevelStartPatch : IInitializable, IDisposable
         if (!throughHeck)
         {
             settingsSetterPrompt.Withdraw();
-            if (multiplayerPlus && config.Enabled && turnedOffFor == null)
+            if (multiplayerPlus && turnedOffFor == null)
                 settingsSetterApplied = settingsSetterPrompt.ApplyWithoutWindow(map, settings);
         }
 
