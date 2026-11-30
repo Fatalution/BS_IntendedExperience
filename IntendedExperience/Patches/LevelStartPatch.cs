@@ -176,7 +176,7 @@ internal class LevelStartPatch : IInitializable, IDisposable
         }
 
         // Set on every launch so a previous map's state never carries over.
-        beatSaberPlusLights.SetForceFullBrightness(plan.SetFullBrightness);
+        beatSaberPlusLights.SetForcedBrightness(plan.SetBrightness ? plan.TargetBrightness : null);
         beatSaberPlusLights.Refresh();
 
         if (plan.IsEmpty)

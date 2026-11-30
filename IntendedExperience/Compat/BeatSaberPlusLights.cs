@@ -7,7 +7,7 @@ using JetBrains.Annotations;
 namespace IntendedExperience.Compat;
 
 /// <summary>
-/// Reads BeatSaberPlus GameTweaker's light brightness override and forces it to 100% in memory while active.
+/// Reads BeatSaberPlus GameTweaker's light brightness override and forces another value in memory while active.
 /// Its config is internal, so everything goes through reflection; without GameTweaker this does nothing.
 /// </summary>
 [UsedImplicitly]
@@ -22,7 +22,8 @@ internal class BeatSaberPlusLights : IDisposable
 
     // ---- Read by the static Harmony postfix ----
     private static MethodInfo? setTempLightIntensity;
-    private static bool forceFullBrightness;
+    // Null while GameTweaker's own brightness applies.
+    private static float? forcedBrightness;
 
     // ---- Reflection handles ----
     private readonly object? config;
@@ -86,16 +87,16 @@ internal class BeatSaberPlusLights : IDisposable
         }
     }
 
-    /// <summary>Forces 100% brightness for level starts until turned off; GameTweaker's config is untouched.</summary>
-    public void SetForceFullBrightness(bool force) => forceFullBrightness = force && IsAvailable;
+    /// <summary>Forces a brightness (1 = 100%) for level starts, or none; GameTweaker's config is untouched.</summary>
+    public void SetForcedBrightness(float? brightness) => forcedBrightness = IsAvailable ? brightness : null;
 
-    /// <summary>Stops forcing 100% and reloads GameTweaker's own brightness, if it was forced.</summary>
+    /// <summary>Stops forcing and reloads GameTweaker's own brightness, if it was forced.</summary>
     public void StopForcing()
     {
-        if (!forceFullBrightness)
+        if (forcedBrightness == null)
             return;
 
-        forceFullBrightness = false;
+        forcedBrightness = null;
         Refresh();
     }
 
@@ -113,7 +114,7 @@ internal class BeatSaberPlusLights : IDisposable
 
     private static void SetFromConfigPostfix()
     {
-        if (forceFullBrightness)
-            setTempLightIntensity!.Invoke(null, new object[] { FullBrightness });
+        if (forcedBrightness is { } brightness)
+            setTempLightIntensity!.Invoke(null, new object[] { brightness });
     }
 }

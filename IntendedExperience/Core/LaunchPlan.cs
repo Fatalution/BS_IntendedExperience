@@ -27,14 +27,15 @@ internal record struct LaunchPlan(
     bool UseMapEnvironment,
     bool UseNotesOnlyColors,
     bool EnableMapEffectColors,
-    bool SetFullBrightness,
+    bool SetBrightness,
     EnvironmentEffectsFilterPreset CurrentEffects,
     string? CurrentEnvironment,
     string? MapEnvironment,
-    float CurrentBrightness)
+    float CurrentBrightness,
+    float TargetBrightness)
 {
     public bool IsEmpty => !EnableAllEffects && !UseMapEnvironment && !UseNotesOnlyColors && !EnableMapEffectColors
-                           && !SetFullBrightness;
+                           && !SetBrightness;
 
     public IReadOnlyList<SettingChange> Changes()
     {
@@ -47,8 +48,8 @@ internal record struct LaunchPlan(
             changes.Add(new(ChangeKind.ColorOverride, "Color Override", "All", "Notes Only"));
         if (EnableMapEffectColors)
             changes.Add(new(ChangeKind.MapEnvironmentColors, "Map Environment Colors", "Off", "On"));
-        if (SetFullBrightness)
-            changes.Add(new(ChangeKind.EffectsBrightness, "Effects Brightness", $"{Mathf.RoundToInt(CurrentBrightness * 100)}%", "100%"));
+        if (SetBrightness)
+            changes.Add(new(ChangeKind.EffectsBrightness, "Effects Brightness", Percent(CurrentBrightness), Percent(TargetBrightness)));
         return changes;
     }
 
@@ -62,8 +63,11 @@ internal record struct LaunchPlan(
         UseMapEnvironment = UseMapEnvironment && accepted(ChangeKind.EnvironmentOverride),
         UseNotesOnlyColors = UseNotesOnlyColors && accepted(ChangeKind.ColorOverride),
         EnableMapEffectColors = EnableMapEffectColors && accepted(ChangeKind.MapEnvironmentColors),
-        SetFullBrightness = SetFullBrightness && accepted(ChangeKind.EffectsBrightness)
+        SetBrightness = SetBrightness && accepted(ChangeKind.EffectsBrightness)
     };
+
+    // E.g. 0.6 -> "60%".
+    private static string Percent(float brightness) => $"{Mathf.RoundToInt(brightness * 100)}%";
 
     private static string EffectsName(EnvironmentEffectsFilterPreset preset) => preset switch
     {

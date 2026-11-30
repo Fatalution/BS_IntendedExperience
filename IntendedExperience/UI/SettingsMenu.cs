@@ -6,6 +6,7 @@ using System.Linq;
 using BeatSaberMarkupLanguage;
 using BeatSaberMarkupLanguage.Attributes;
 using BeatSaberMarkupLanguage.Components.Settings;
+using BeatSaberMarkupLanguage.Parser;
 using BeatSaberMarkupLanguage.Settings;
 using HMUI;
 using IntendedExperience.Compat;
@@ -32,6 +33,10 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
     private const string RowResourcePath = "IntendedExperience.UI.MapRow.bsml";
     // Opacity of the type's other toggle labels while it's turned off.
     private const float TurnedOffLabelAlpha = 0.5f;
+    // The brightness in the brightness toggle's label, which opens its slider popup when held.
+    private const string BrightnessLinkId = "brightness";
+    private const string ShowBrightnessEvent = "show-brightness";
+    private const string HideBrightnessEvent = "hide-brightness";
 
     // ---- Map type switch: cells in MapCategory order ----
     // In caps by hand: CategoryPanel turns the labels' forced uppercase off to keep "v3/v4" lowercase.
@@ -42,7 +47,10 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
         nameof(ApplyToRanked), nameof(ForceFullBrightness), nameof(RankedInteractable), nameof(BrightnessInteractable)
     };
     // Bound values that follow the picked map type.
-    private static readonly string[] RuleProperties = TypeRuleProperties.Prepend(nameof(TypeEnabled)).ToArray();
+    private static readonly string[] RuleProperties = TypeRuleProperties
+        .Prepend(nameof(TypeEnabled))
+        .Concat(new[] { nameof(BrightnessText), nameof(EffectsBrightness) })
+        .ToArray();
 
     // ---- Services ----
     private readonly BSMLSettings bsmlSettings;
@@ -57,6 +65,8 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
     private readonly string rowTemplate;
 
     // ---- Parsed objects ----
+    [UIParams]
+    private readonly BSMLParserParams parserParams = null!;
     [UIObject("category-switch")]
     private readonly GameObject categorySwitch = null!;
     [UIObject("category-tabs")]
@@ -67,6 +77,12 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
     private readonly GameObject typeRules = null!;
     [UIObject("ranked-toggle")]
     private readonly GameObject rankedToggle = null!;
+    [UIObject("brightness-toggle")]
+    private readonly GameObject brightnessToggleObject = null!;
+    [UIComponent("brightness-toggle")]
+    private readonly ToggleSetting brightnessToggle = null!;
+    [UIComponent("brightness-popup")]
+    private readonly ModalView brightnessPopup = null!;
     [UIObject("excluded-rows")]
     private readonly GameObject excludedRows = null!;
     [UIObject("included-rows")]
@@ -75,7 +91,10 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
     // The type's other toggle labels, dimmed while it's turned off (the toggles grey out themselves).
     private TextMeshProUGUI[] typeRuleLabels = Array.Empty<TextMeshProUGUI>();
     private CategoryPanel? categoryPanel;
+    private LinkHotspot? brightnessHotspot;
     private MapCategory selectedCategory = MapCategory.Gls;
+    // The brightness picked in the open popup, not saved yet.
+    private int? draftBrightness;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -130,6 +149,36 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
         {
             if (TypeEnabled)
                 SelectedRules.ForceFullBrightness = value;
+        }
+    }
+
+    // The brightness is a hidden link: holding it opens a slider for it.
+    [UIValue("brightness-text")]
+    public string BrightnessText =>
+        $"Set Effects Brightness to <link=\"{BrightnessLinkId}\">{EffectsBrightness}%</link>";
+
+    [UIValue("brightness-hint")]
+    public string BrightnessHint =>
+        $"Raises a lower BeatSaberPlus effects brightness override to {EffectsBrightness}%. Requires BeatSaberPlus GameTweaker.";
+
+    [UIValue("min-brightness")]
+    public int MinBrightness => RuleSet.MinEffectsBrightness;
+
+    [UIValue("max-brightness")]
+    public int MaxBrightness => RuleSet.MaxEffectsBrightness;
+
+    // The slider's value: a draft while the popup is open, saved only with its Save button.
+    [UIValue("effects-brightness")]
+    public int EffectsBrightness
+    {
+        get => draftBrightness ?? SelectedRules.EffectsBrightness;
+        set
+        {
+            if (value < RuleSet.MinEffectsBrightness || value > RuleSet.MaxEffectsBrightness)
+                return;
+
+            draftBrightness = value;
+            OnBrightnessChanged();
         }
     }
 
@@ -218,6 +267,10 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
         var playButton = levelDetailViewController.GetComponentInChildren<StandardLevelDetailView>(true).actionButton;
         categoryPanel = new CategoryPanel(categoryTabs, categorySwitch, typePanel, playButton);
         categoryPanel.Select(selectedCategory);
+        brightnessHotspot = LabelOf(brightnessToggle).gameObject.AddComponent<LinkHotspot>();
+        brightnessHotspot.LinkId = BrightnessLinkId;
+        brightnessHotspot.Held += OpenBrightnessSlider;
+        brightnessPopup.blockerClickedEvent += CloseBrightnessSlider;
         UpdateTypeRulesState();
         UpdateHints();
         OnExclusionsChanged();
@@ -249,11 +302,56 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
             NotifyChanged(property);
         UpdateTypeRulesState();
         categoryPanel?.Select(selectedCategory);
+        brightnessHotspot?.Refresh();
+        UpdateHints();
+    }
+
+    // Only while the brightness toggle can be used; the slider starts at the saved value.
+    private void OpenBrightnessSlider()
+    {
+        if (!BrightnessInteractable)
+            return;
+
+        draftBrightness = SelectedRules.EffectsBrightness;
+        NotifyChanged(nameof(EffectsBrightness));
+        parserParams.EmitEvent(ShowBrightnessEvent);
+    }
+
+    [UsedImplicitly]
+    [UIAction("brightness-save")]
+    private void SaveBrightness()
+    {
+        if (draftBrightness is { } brightness)
+            SelectedRules.EffectsBrightness = brightness;
+        CloseBrightnessSlider();
+    }
+
+    // Also run by clicking off the popup, which drops the draft.
+    private void CloseBrightnessSlider()
+    {
+        draftBrightness = null;
+        OnBrightnessChanged();
+        parserParams.EmitEvent(HideBrightnessEvent);
+    }
+
+    [UsedImplicitly]
+    [UIAction("format-percent")]
+    private string FormatPercent(object value) => $"{value}%";
+
+    // The label's number and its link move; the hint names the new value.
+    private void OnBrightnessChanged()
+    {
+        NotifyChanged(nameof(BrightnessText));
+        brightnessHotspot?.Refresh();
         UpdateHints();
     }
 
     // Hints that depend on the picked map type.
-    private void UpdateHints() => SetHoverHint(rankedToggle, RankedHint);
+    private void UpdateHints()
+    {
+        SetHoverHint(rankedToggle, RankedHint);
+        SetHoverHint(brightnessToggleObject, BrightnessHint);
+    }
 
     private static void SetHoverHint(GameObject? setting, string text)
     {

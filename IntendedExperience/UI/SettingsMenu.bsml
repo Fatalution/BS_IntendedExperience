@@ -29,9 +29,22 @@
                 <toggle-setting id="ranked-toggle" text="~apply-to-ranked-text" value="apply-to-ranked" bind-value="true" apply-on-change="true"
                                 interactable="~ranked-interactable"
                                 hover-hint="~ranked-hint"/>
-                <toggle-setting text="Set Effects Brightness to 100%" value="force-full-brightness" bind-value="true" apply-on-change="true"
+                <toggle-setting id="brightness-toggle" text="~brightness-text" value="force-full-brightness" bind-value="true" apply-on-change="true"
                                 interactable="~brightness-interactable"
-                                hover-hint="Reverts the BeatSaberPlus effects brightness override to 100%. Requires BeatSaberPlus GameTweaker."/>
+                                hover-hint="~brightness-hint"/>
+                <!-- Pops up over the panel when the brightness in the toggle's label is held; clicking off it discards the change. -->
+                <modal id="brightness-popup" show-event="show-brightness" hide-event="hide-brightness" move-to-center="false"
+                       size-delta-x="70" size-delta-y="22">
+                    <vertical pad="2" spacing="1" vertical-fit="Unconstrained" horizontal-fit="Unconstrained"
+                              child-control-width="true" child-expand-width="true">
+                        <slider-setting text="Brightness" value="effects-brightness" bind-value="true" apply-on-change="true"
+                                        min="~min-brightness" max="~max-brightness" increment="5" integer-only="true"
+                                        show-buttons="true" formatter="format-percent"/>
+                        <horizontal pref-height="8" child-align="MiddleCenter" child-control-width="false" child-expand-width="false">
+                            <button text="Save" pref-width="20" pref-height="7" on-click="brightness-save"/>
+                        </horizontal>
+                    </vertical>
+                </modal>
             </vertical>
         </vertical>
 

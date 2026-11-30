@@ -81,9 +81,15 @@ internal class PluginConfig
 /// <summary>The rules applied to one type of map; effects, environment and colors are set together.</summary>
 internal class RuleSet
 {
+    // Range of EffectsBrightness, in percent.
+    public const int MinEffectsBrightness = 50;
+    public const int MaxEffectsBrightness = 100;
+
     public virtual bool ApplyToRanked { get; set; } = true;
     public virtual bool ForceAllEffects { get; set; } = true;
     public virtual bool ForceIntendedColors { get; set; } = true;
     public virtual bool ForceMapEnvironment { get; set; } = true;
     public virtual bool ForceFullBrightness { get; set; } = true;
+    // The brightness ForceFullBrightness raises a lower GameTweaker override to, in percent.
+    public virtual int EffectsBrightness { get; set; } = MaxEffectsBrightness;
 }

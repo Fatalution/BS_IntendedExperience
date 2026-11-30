@@ -74,6 +74,8 @@ internal class LaunchPlanner
         var currentEffects = settings.PlayerSpecificSettings.GetEnvironmentEffectsFilterPreset(map.Difficulty);
         var environmentOverride = ActiveEnvironmentOverride(data.Environment, settings.OverrideEnvironmentSettings);
         float currentBrightness = beatSaberPlusLights.EffectiveBrightness;
+        float targetBrightness = Mathf.Clamp(rules.EffectsBrightness, RuleSet.MinEffectsBrightness,
+            RuleSet.MaxEffectsBrightness) / 100f;
 
         // Settings the map's Settings Setter sets are the mapper's call, so IE leaves them alone.
         var setterControls = settingsSetterApplies ? heckSettingsSetter.GetControlledSettings(map) : default;
@@ -90,11 +92,14 @@ internal class LaunchPlanner
             UseNotesOnlyColors: manageColors && settings.OverridesLightColors && !setterControls.Colors
                                 && !data.HasFullEffectColors,
             EnableMapEffectColors: manageColors && !songCoreColors.EnvironmentColorsEnabled && data.HasEffectColors,
-            SetFullBrightness: rules.ForceFullBrightness && !Mathf.Approximately(currentBrightness, 1f),
+            // Only raises: a player brighter than the target keeps their own brightness.
+            SetBrightness: rules.ForceFullBrightness && currentBrightness < targetBrightness
+                           && !Mathf.Approximately(currentBrightness, targetBrightness),
             CurrentEffects: currentEffects,
             CurrentEnvironment: environmentOverride?.environmentName,
             MapEnvironment: data.Environment?.environmentName,
-            CurrentBrightness: currentBrightness);
+            CurrentBrightness: currentBrightness,
+            TargetBrightness: targetBrightness);
     }
 
     public MapStatus Status(MapDifficulty map)
