@@ -8,31 +8,33 @@ Found in Mod Settings → Intended Experience.
 
 ### Map Types
 
-Pick GLS (v3/v4), Modcharts or Chroma at the top. The toggles in the colored area below it apply to the picked type only. 
-<img width="1583" height="889" alt="image" src="https://github.com/user-attachments/assets/c762bd08-71db-48a9-836b-f34cca53d75c" />
+Pick GLS (v3/v4), Modcharts or Chroma at the top. The toggles in the colored area below it apply to the picked type only.
 
-- **GLS**: any map that uses v3+ environment (Weave and newer). 
-- **Modchart**: any map that requires Noodle Extensions, Mapping Extensions or Vivify. Environment doesn't matter.
-- **Chroma**: any map that suggests/requires Chroma and is not using GLS.
+<img width="700" alt="Map type tabs with the GLS (v3/v4) rules" src="https://github.com/user-attachments/assets/c762bd08-71db-48a9-836b-f34cca53d75c" />
+
+- **GLS (v3/v4):** any map on a v3+ environment (Weave and newer).
+- **Modchart:** any map that requires Noodle Extensions, Mapping Extensions or Vivify, whatever the environment.
+- **Chroma:** any map that suggests or requires Chroma and isn't on a GLS environment.
 
 > [!NOTE]
-> Even if a GLS map lists Chroma in suggestions (e.g. only to bring up Settings Setter) - it will still be treated as GLS map.
+> A GLS map that lists Chroma in its suggestions (e.g. only to bring up Settings Setter) is still treated as a GLS map.
 
-**Apply Intended Experience:** 
-Switches Effects to All Effects, turns off your environment override and uses the intended colors. If this toggle is off, IE won't apply to the selected map type, and the toggles below are greyed out.
+**Apply Intended Experience:** switches Effects to All Effects, turns off your environment override and uses the intended colors. If this toggle is off, IE won't apply to the selected map type, and the toggles below are greyed out.
+
 > [!NOTE]
 > On 1.29.1 there's no Notes Only option, but IE will set everything up as if it exists.
 
 **Apply to ranked maps:** also changes settings for maps ranked on ScoreSaber or BeatLeader. Filters out all the ranked maps if disabled.
-> [!NOTE]
-> - You can use the IE button next to Play to overrule "Apply to ranked maps" per map.
-
-- **Set Effects Brightness to 100%:** raises BeatSaberPlus GameTweaker's brightness override to 100%. A higher one is left as it is.
 
 > [!NOTE]
-> - IE is made to show maps the way the mapper intended, so I don't recommend changing the brightness it sets. If you really want to, hold the "100%" in "Set Effects Brightness to 100%" to pick a value between 50% and 100% for the selected map type.
-<img width="1569" height="874" alt="image" src="https://github.com/user-attachments/assets/303fbfcb-35fc-460b-9e25-6b5ee898e9ee" />
+> You can use the IE button next to Play to overrule "Apply to ranked maps" per map.
 
+**Set Effects Brightness to 100%:** raises BeatSaberPlus GameTweaker's brightness override to 100%. A higher one is left as it is.
+
+> [!NOTE]
+> IE is made to show maps the way the mapper intended, so I don't recommend changing the brightness it sets. If you really want to, hold the "100%" in "Set Effects Brightness to 100%" to pick a value between 50% and 100% for the selected map type.
+
+<img width="700" alt="Brightness popup" src="https://github.com/user-attachments/assets/303fbfcb-35fc-460b-9e25-6b5ee898e9ee" />
 
 ### Replays and Multiplayer+
 
@@ -56,7 +58,7 @@ The ranked maps you included with the IE button. Each map can be removed, or the
 > [!NOTE]
 > This list only works for map types with "Apply to ranked maps" disabled.
 
-<img width="750" height="211" alt="image" src="https://github.com/user-attachments/assets/e8c32ec0-6349-4e44-b632-8e18b6252297" />
+<img width="700" alt="Excluded and included map lists" src="https://github.com/user-attachments/assets/e8c32ec0-6349-4e44-b632-8e18b6252297" />
 
 ## In game
 
