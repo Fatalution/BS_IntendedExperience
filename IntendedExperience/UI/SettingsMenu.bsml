@@ -17,7 +17,7 @@
                 <horizontal bg="round-rect-panel" pref-width="0" flexible-width="1" vertical-fit="Unconstrained"/>
                 <horizontal bg="round-rect-panel" pref-width="0" flexible-width="1" vertical-fit="Unconstrained"/>
             </horizontal>
-            <text-segments contents="categories" select-cell="select-category"/>
+            <text-segments id="category-switch" contents="categories" select-cell="select-category"/>
         </horizontal>
         <vertical id="type-panel" bg="round-rect-panel" pad-left="2" pad-right="2" pad-top="1" pad-bottom="1"
                   vertical-fit="PreferredSize" horizontal-fit="Unconstrained"

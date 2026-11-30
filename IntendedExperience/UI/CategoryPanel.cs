@@ -5,6 +5,7 @@ using BeatSaberMarkupLanguage;
 using HMUI;
 using IntendedExperience.Core;
 using JetBrains.Annotations;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -21,6 +22,8 @@ internal class CategoryPanel
     // How far the tabs reach under the panel.
     private const float TabOverlap = 3f;
     private const float TabSpacing = 1f;
+    // Tab labels' font size against the game's.
+    private const float LabelScale = 1.3f;
 
     // ---- Play button style ----
     private const string BorderName = "Border";
@@ -63,10 +66,18 @@ internal class CategoryPanel
     private MapCategory selected;
 
     /// <param name="tabRow">Holds one background per tab, in MapCategory order.</param>
+    /// <param name="tabSwitch">The segmented control over the tabs, whose labels get a larger, upright font.</param>
     /// <param name="panelObject">The rules panel, with its own background.</param>
     /// <param name="playButton">Source of the border and outline sprites.</param>
-    public CategoryPanel(GameObject tabRow, GameObject panelObject, Button playButton)
+    public CategoryPanel(GameObject tabRow, GameObject tabSwitch, GameObject panelObject, Button playButton)
     {
+        foreach (var label in tabSwitch.GetComponentsInChildren<TextMeshProUGUI>(true))
+        {
+            label.fontStyle &= ~(FontStyles.UpperCase | FontStyles.Italic);
+            label.fontSize *= LabelScale;
+            label.fontSizeMax *= LabelScale;
+        }
+
         var playImages = playButton.GetComponentsInChildren<ImageView>(true);
         var border = playImages.FirstOrDefault(image => image.name == BorderName);
         var outline = playImages.FirstOrDefault(image => image.name == OutlineName);

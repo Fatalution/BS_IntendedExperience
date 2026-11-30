@@ -34,7 +34,8 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
     private const float TurnedOffLabelAlpha = 0.5f;
 
     // ---- Map type switch: cells in MapCategory order ----
-    private static readonly List<object> CategoryNames = new() { "GLS Maps", "Modcharts", "Chroma Maps" };
+    // In caps by hand: CategoryPanel turns the labels' forced uppercase off to keep "v3/v4" lowercase.
+    private static readonly List<object> CategoryNames = new() { "GLS (v3/v4)", "MODCHARTS", "CHROMA" };
     // Bound values that follow the picked type's Apply toggle: shown off and greyed out while it's off.
     private static readonly string[] TypeRuleProperties =
     {
@@ -56,6 +57,8 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
     private readonly string rowTemplate;
 
     // ---- Parsed objects ----
+    [UIObject("category-switch")]
+    private readonly GameObject categorySwitch = null!;
     [UIObject("category-tabs")]
     private readonly GameObject categoryTabs = null!;
     [UIObject("type-panel")]
@@ -213,7 +216,7 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
     {
         typeRuleLabels = typeRules.GetComponentsInChildren<ToggleSetting>(true).Select(LabelOf).ToArray();
         var playButton = levelDetailViewController.GetComponentInChildren<StandardLevelDetailView>(true).actionButton;
-        categoryPanel = new CategoryPanel(categoryTabs, typePanel, playButton);
+        categoryPanel = new CategoryPanel(categoryTabs, categorySwitch, typePanel, playButton);
         categoryPanel.Select(selectedCategory);
         UpdateTypeRulesState();
         UpdateHints();
