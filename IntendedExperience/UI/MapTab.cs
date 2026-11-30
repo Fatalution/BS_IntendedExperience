@@ -82,7 +82,7 @@ internal class MapTab : IInitializable, IDisposable, INotifyPropertyChanged
 
     // One row per change: the setting, then the change.
     private (string Left, string Right)[] ChangeRows => AppliesChanges
-        ? launchPreview.Plan.Changes().Select(change => (change.Setting, $"{change.From} -> {change.To}")).ToArray()
+        ? launchPreview.Plan.Changes().Select(change => (change.Setting, change.Change)).ToArray()
         : Array.Empty<(string, string)>();
 
     private bool AppliesChanges => launchPreview.Map != null && masterSwitch.Enabled && launchPreview.Qualifies

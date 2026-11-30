@@ -18,7 +18,10 @@ internal enum ChangeKind
 /// <summary>One setting change, shown the way Heck's Settings Setter shows its rows.</summary>
 internal record struct SettingChange(ChangeKind Kind, string Setting, string From, string To)
 {
-    public override string ToString() => $"{Setting}: {From} -> {To}";
+    /// <summary>E.g. "All -> Notes Only".</summary>
+    public string Change => $"{From} -> {To}";
+
+    public override string ToString() => $"{Setting}: {Change}";
 }
 
 /// <summary>The setting overrides one level launch will apply.</summary>

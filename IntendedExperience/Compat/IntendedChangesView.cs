@@ -118,7 +118,7 @@ internal class IntendedChangesView : BSMLResourceViewController, IPlayViewContro
         public ChangeRow(SettingChange change)
         {
             Setting = change.Setting;
-            Change = $"{change.From} -> {change.To}";
+            Change = change.Change;
         }
     }
 }
