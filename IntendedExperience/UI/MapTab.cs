@@ -40,7 +40,7 @@ internal class MapTab : IInitializable, IDisposable, INotifyPropertyChanged
         set => masterSwitch.Enabled = value;
     }
 
-    // E.g. "GLS · Ranked".
+    // E.g. "GLS (v3/v4) · Ranked".
     [UIValue("map-type-text")]
     public string MapTypeText
     {

@@ -50,11 +50,6 @@ internal class CategoryPanel
     private const float TopBrightness = 0.7f;
     private const float BottomBrightness = 0.3f;
 
-    // Purple, green, orange in MapCategory order.
-    private static readonly Color[] CategoryColors =
-    {
-        new(0.62f, 0.32f, 1f), new(0.2f, 0.7f, 0.35f), new(1f, 0.55f, 0.15f)
-    };
     // Tabs not selected: a faint button behind the cell.
     private static readonly Color IdleTabColor = new(1f, 1f, 1f, 0.08f);
     private static readonly FieldInfo? GradientDirectionField =
@@ -95,7 +90,7 @@ internal class CategoryPanel
         panel = new Shape(panelObject.GetComponent<ImageView>(), border, outline);
         panelRect = (RectTransform)panelObject.transform;
         // The gradient spans the panel's height, known only once it's laid out.
-        panelObject.AddComponent<SizeListener>().Changed += () => ShowColor(shownColor ?? CategoryColors[(int)selected]);
+        panelObject.AddComponent<SizeListener>().Changed += () => ShowColor(shownColor ?? MenuText.CategoryColor(selected));
         fade = panelObject.AddComponent<ColorFade>();
         fade.Step += ShowColor;
 
@@ -118,7 +113,7 @@ internal class CategoryPanel
         }
         PlaceWindows(index);
 
-        var color = CategoryColors[index];
+        var color = MenuText.CategoryColor(category);
         if (shownColor is { } from && panelRect.gameObject.activeInHierarchy)
         {
             // The new tab takes the current color until the fade's first step.
