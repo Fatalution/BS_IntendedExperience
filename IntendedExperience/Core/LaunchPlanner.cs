@@ -74,8 +74,7 @@ internal class LaunchPlanner
         var currentEffects = settings.PlayerSpecificSettings.GetEnvironmentEffectsFilterPreset(map.Difficulty);
         var environmentOverride = ActiveEnvironmentOverride(data.Environment, settings.OverrideEnvironmentSettings);
         float currentBrightness = beatSaberPlusLights.EffectiveBrightness;
-        float targetBrightness = Mathf.Clamp(rules.EffectsBrightness, RuleSet.MinEffectsBrightness,
-            RuleSet.MaxEffectsBrightness) / 100f;
+        float targetBrightness = rules.ClampedEffectsBrightness() / 100f;
 
         // Settings the map's Settings Setter sets are the mapper's call, so IE leaves them alone.
         var setterControls = settingsSetterApplies ? heckSettingsSetter.GetControlledSettings(map) : default;

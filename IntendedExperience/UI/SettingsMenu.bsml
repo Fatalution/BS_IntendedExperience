@@ -34,14 +34,14 @@
                                 hover-hint="~brightness-hint"/>
                 <!-- Pops up over the panel when the brightness in the toggle's label is held; clicking off it discards the change. -->
                 <modal id="brightness-popup" show-event="show-brightness" hide-event="hide-brightness" move-to-center="false"
-                       size-delta-x="70" size-delta-y="22">
+                       size-delta-x="70" size-delta-y="26">
                     <vertical pad="2" spacing="1" vertical-fit="Unconstrained" horizontal-fit="Unconstrained"
                               child-control-width="true" child-expand-width="true">
                         <slider-setting text="Brightness" value="effects-brightness" bind-value="true" apply-on-change="true"
                                         min="~min-brightness" max="~max-brightness" increment="5" integer-only="true"
                                         show-buttons="true" formatter="format-percent"/>
-                        <horizontal pref-height="8" child-align="MiddleCenter" child-control-width="false" child-expand-width="false">
-                            <button text="Save" pref-width="20" pref-height="7" on-click="brightness-save"/>
+                        <horizontal pref-height="11" child-align="MiddleCenter" child-control-width="false" child-expand-width="false">
+                            <button text="Save" pref-width="20" pref-height="10" on-click="brightness-save"/>
                         </horizontal>
                     </vertical>
                 </modal>

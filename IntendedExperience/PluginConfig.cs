@@ -92,4 +92,8 @@ internal class RuleSet
     public virtual bool ForceFullBrightness { get; set; } = true;
     // The brightness ForceFullBrightness raises a lower GameTweaker override to, in percent.
     public virtual int EffectsBrightness { get; set; } = MaxEffectsBrightness;
+
+    /// <summary>EffectsBrightness within its range, whatever the config file holds.</summary>
+    public int ClampedEffectsBrightness() =>
+        Math.Min(Math.Max(EffectsBrightness, MinEffectsBrightness), MaxEffectsBrightness);
 }

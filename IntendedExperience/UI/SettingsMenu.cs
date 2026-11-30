@@ -167,14 +167,15 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
     [UIValue("max-brightness")]
     public int MaxBrightness => RuleSet.MaxEffectsBrightness;
 
-    // The slider's value: a draft while the popup is open, saved only with its Save button.
+    // The slider's value: a draft while the popup is open, saved only with its Save button. Writes while it's
+    // closed (the slider echoing a value it was given) are ignored.
     [UIValue("effects-brightness")]
     public int EffectsBrightness
     {
-        get => draftBrightness ?? SelectedRules.EffectsBrightness;
+        get => draftBrightness ?? SelectedRules.ClampedEffectsBrightness();
         set
         {
-            if (value < RuleSet.MinEffectsBrightness || value > RuleSet.MaxEffectsBrightness)
+            if (draftBrightness == null || value < RuleSet.MinEffectsBrightness || value > RuleSet.MaxEffectsBrightness)
                 return;
 
             draftBrightness = value;
@@ -271,6 +272,7 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
         brightnessHotspot.LinkId = BrightnessLinkId;
         brightnessHotspot.Held += OpenBrightnessSlider;
         brightnessPopup.blockerClickedEvent += CloseBrightnessSlider;
+        brightnessPopup.gameObject.AddComponent<DisableListener>().Disabled += DropBrightnessDraft;
         UpdateTypeRulesState();
         UpdateHints();
         OnExclusionsChanged();
@@ -312,9 +314,19 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
         if (!BrightnessInteractable)
             return;
 
-        draftBrightness = SelectedRules.EffectsBrightness;
+        draftBrightness = SelectedRules.ClampedEffectsBrightness();
         NotifyChanged(nameof(EffectsBrightness));
         parserParams.EmitEvent(ShowBrightnessEvent);
+    }
+
+    // However the popup goes away (Save, clicking off, leaving the page), an unsaved draft is dropped.
+    private void DropBrightnessDraft()
+    {
+        if (draftBrightness == null)
+            return;
+
+        draftBrightness = null;
+        OnBrightnessChanged();
     }
 
     [UsedImplicitly]
@@ -326,11 +338,10 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
         CloseBrightnessSlider();
     }
 
-    // Also run by clicking off the popup, which drops the draft.
+    // Also run by clicking off the popup.
     private void CloseBrightnessSlider()
     {
-        draftBrightness = null;
-        OnBrightnessChanged();
+        DropBrightnessDraft();
         parserParams.EmitEvent(HideBrightnessEvent);
     }
 
@@ -446,5 +457,14 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
         [UsedImplicitly]
         [UIAction("remove")]
         private void Remove() => remove();
+    }
+
+    /// <summary>Reports when its object is disabled, e.g. a popup hidden or its page closed.</summary>
+    private class DisableListener : MonoBehaviour
+    {
+        public event Action? Disabled;
+
+        [UsedImplicitly]
+        private void OnDisable() => Disabled?.Invoke();
     }
 }
