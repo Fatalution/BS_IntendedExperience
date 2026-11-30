@@ -52,9 +52,14 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
     private readonly MapExclusions mapExclusions;
     private readonly BeatSaberPlusLights beatSaberPlusLights;
     private readonly SettingsSetterPrompt settingsSetterPrompt;
+    private readonly StandardLevelDetailViewController levelDetailViewController;
     private readonly string rowTemplate;
 
     // ---- Parsed objects ----
+    [UIObject("category-tabs")]
+    private readonly GameObject categoryTabs = null!;
+    [UIObject("type-panel")]
+    private readonly GameObject typePanel = null!;
     [UIObject("type-rules")]
     private readonly GameObject typeRules = null!;
     [UIObject("ranked-toggle")]
@@ -66,6 +71,7 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
 
     // The type's other toggle labels, dimmed while it's turned off (the toggles grey out themselves).
     private TextMeshProUGUI[] typeRuleLabels = Array.Empty<TextMeshProUGUI>();
+    private CategoryPanel? categoryPanel;
     private MapCategory selectedCategory = MapCategory.Gls;
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -170,7 +176,8 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
 
     public SettingsMenu(BSMLSettings bsmlSettings, BSMLParser bsmlParser, BeatmapLevelsModel beatmapLevelsModel,
         PluginConfig config, MasterSwitch masterSwitch, MapExclusions mapExclusions,
-        BeatSaberPlusLights beatSaberPlusLights, SettingsSetterPrompt settingsSetterPrompt)
+        BeatSaberPlusLights beatSaberPlusLights, SettingsSetterPrompt settingsSetterPrompt,
+        StandardLevelDetailViewController levelDetailViewController)
     {
         this.bsmlSettings = bsmlSettings;
         this.bsmlParser = bsmlParser;
@@ -180,6 +187,7 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
         this.mapExclusions = mapExclusions;
         this.beatSaberPlusLights = beatSaberPlusLights;
         this.settingsSetterPrompt = settingsSetterPrompt;
+        this.levelDetailViewController = levelDetailViewController;
         rowTemplate = Utilities.GetResourceContent(typeof(SettingsMenu).Assembly, RowResourcePath);
     }
 
@@ -204,6 +212,9 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
     private void PostParse()
     {
         typeRuleLabels = typeRules.GetComponentsInChildren<ToggleSetting>(true).Select(LabelOf).ToArray();
+        var playButton = levelDetailViewController.GetComponentInChildren<StandardLevelDetailView>(true).actionButton;
+        categoryPanel = new CategoryPanel(categoryTabs, typePanel, playButton);
+        categoryPanel.Select(selectedCategory);
         UpdateTypeRulesState();
         UpdateHints();
         OnExclusionsChanged();
@@ -234,6 +245,7 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
         foreach (string property in RuleProperties)
             NotifyChanged(property);
         UpdateTypeRulesState();
+        categoryPanel?.Select(selectedCategory);
         UpdateHints();
     }
 

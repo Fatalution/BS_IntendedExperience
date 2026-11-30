@@ -9,18 +9,30 @@
              greyed out and shown off while the type is turned off. -->
         <horizontal pref-height="1"/>
         <horizontal pref-height="8" child-control-width="true" child-expand-width="true">
+            <!-- One tab behind each cell, reaching under the panel below (CategoryPanel joins the selected one to it). -->
+            <horizontal id="category-tabs" ignore-layout="true" size-delta-y="3" anchor-pos-y="-1.5" spacing="1"
+                        vertical-fit="Unconstrained" child-control-width="true" child-expand-width="true"
+                        child-control-height="true" child-expand-height="true">
+                <horizontal bg="round-rect-panel" pref-width="0" flexible-width="1" vertical-fit="Unconstrained"/>
+                <horizontal bg="round-rect-panel" pref-width="0" flexible-width="1" vertical-fit="Unconstrained"/>
+                <horizontal bg="round-rect-panel" pref-width="0" flexible-width="1" vertical-fit="Unconstrained"/>
+            </horizontal>
             <text-segments contents="categories" select-cell="select-category"/>
         </horizontal>
-        <toggle-setting text="Apply Intended Experience" value="type-enabled" bind-value="true" apply-on-change="true"
-                        hover-hint="Enables all effects and uses the intended effects colors and environment."/>
-        <vertical id="type-rules" vertical-fit="PreferredSize" horizontal-fit="Unconstrained"
+        <vertical id="type-panel" bg="round-rect-panel" pad-left="2" pad-right="2" pad-top="1" pad-bottom="1"
+                  vertical-fit="PreferredSize" horizontal-fit="Unconstrained"
                   child-control-width="true" child-expand-width="true">
-            <toggle-setting id="ranked-toggle" text="~apply-to-ranked-text" value="apply-to-ranked" bind-value="true" apply-on-change="true"
-                            interactable="~ranked-interactable"
-                            hover-hint="~ranked-hint"/>
-            <toggle-setting text="Set Effects Brightness to 100%" value="force-full-brightness" bind-value="true" apply-on-change="true"
-                            interactable="~brightness-interactable"
-                            hover-hint="Reverts the BeatSaberPlus effects brightness override to 100%. Requires BeatSaberPlus GameTweaker."/>
+            <toggle-setting text="Apply Intended Experience" value="type-enabled" bind-value="true" apply-on-change="true"
+                            hover-hint="Enables all effects and uses the intended effects colors and environment."/>
+            <vertical id="type-rules" vertical-fit="PreferredSize" horizontal-fit="Unconstrained"
+                      child-control-width="true" child-expand-width="true">
+                <toggle-setting id="ranked-toggle" text="~apply-to-ranked-text" value="apply-to-ranked" bind-value="true" apply-on-change="true"
+                                interactable="~ranked-interactable"
+                                hover-hint="~ranked-hint"/>
+                <toggle-setting text="Set Effects Brightness to 100%" value="force-full-brightness" bind-value="true" apply-on-change="true"
+                                interactable="~brightness-interactable"
+                                hover-hint="Reverts the BeatSaberPlus effects brightness override to 100%. Requires BeatSaberPlus GameTweaker."/>
+            </vertical>
         </vertical>
 
         <horizontal pref-height="3"/>
