@@ -43,6 +43,9 @@ internal class CategoryPanel
     // Edge window: the tab's side borders down to the bottom of the panel's top border, drawn over its outline.
     private const float EdgeWindowDepth = 0.5f;
 
+    // From one type's color to the next.
+    private const float FadeSeconds = 0.1f;
+
     // ---- Fill brightness at the tab's top and the panel's bottom: one gradient over both ----
     private const float TopBrightness = 0.7f;
     private const float BottomBrightness = 0.3f;
@@ -62,8 +65,11 @@ internal class CategoryPanel
     private readonly RectTransform panelRect;
     private readonly TabWindow fillWindow;
     private readonly TabWindow edgeWindow;
+    private readonly ColorFade fade;
 
     private MapCategory selected;
+    // The color on screen, mid-fade too; null before the first selection.
+    private Color? shownColor;
 
     /// <param name="tabRow">Holds one background per tab, in MapCategory order.</param>
     /// <param name="tabSwitch">The segmented control over the tabs, whose labels get a larger, upright font.</param>
@@ -89,7 +95,9 @@ internal class CategoryPanel
         panel = new Shape(panelObject.GetComponent<ImageView>(), border, outline);
         panelRect = (RectTransform)panelObject.transform;
         // The gradient spans the panel's height, known only once it's laid out.
-        panelObject.AddComponent<SizeListener>().Changed += () => Select(selected);
+        panelObject.AddComponent<SizeListener>().Changed += () => ShowColor(shownColor ?? CategoryColors[(int)selected]);
+        fade = panelObject.AddComponent<ColorFade>();
+        fade.Step += ShowColor;
 
         // Over the panel's border layers, under its content.
         fillWindow = new TabWindow(panelObject.transform, nameof(fillWindow), tabFills[0], border, outline);
@@ -98,25 +106,39 @@ internal class CategoryPanel
         edgeWindow.SetSiblingIndex(panel.LayerCount + 1);
     }
 
+    // The shape moves to the tab at once; its color fades in unless nothing was shown yet.
     public void Select(MapCategory category)
     {
         selected = category;
         int index = (int)category;
-        var color = CategoryColors[index];
-        var tabTop = FillAt(color, TabHeight);
-        var tabBottom = FillAt(color, -TabOverlap);
-
         for (int i = 0; i < tabs.Length; i++)
         {
-            if (i == index)
-                tabs[i].SetColors(tabTop, tabBottom, color);
-            else
+            if (i != index)
                 tabs[i].SetIdle();
         }
+        PlaceWindows(index);
+
+        var color = CategoryColors[index];
+        if (shownColor is { } from && panelRect.gameObject.activeInHierarchy)
+        {
+            // The new tab takes the current color until the fade's first step.
+            ShowColor(from);
+            fade.Run(from, color);
+        }
+        else
+            ShowColor(color);
+    }
+
+    // Colors the selected tab and the panel.
+    private void ShowColor(Color color)
+    {
+        shownColor = color;
+        var tabTop = FillAt(color, TabHeight);
+        var tabBottom = FillAt(color, -TabOverlap);
+        tabs[(int)selected].SetColors(tabTop, tabBottom, color);
         panel.SetColors(FillAt(color, 0f), FillAt(color, -panelRect.rect.height), color);
         fillWindow.SetColors(tabTop, tabBottom, color);
         edgeWindow.SetColors(tabTop, tabBottom, color);
-        PlaceWindows(index);
     }
 
     // The fill at a height above the panel's top, on one gradient from the tab's top to the panel's bottom.
@@ -224,6 +246,36 @@ internal class CategoryPanel
             // Lined up with the tab behind the panel.
             fill.rectTransform.offsetMin = new Vector2(leftGrowth, depth - TabOverlap);
             fill.rectTransform.offsetMax = new Vector2(-rightGrowth, TabHeight - WindowTop);
+        }
+    }
+
+    /// <summary>Steps a color from one value to another over FadeSeconds, once per frame.</summary>
+    private class ColorFade : MonoBehaviour
+    {
+        private Color from;
+        private Color to;
+        private float progress;
+
+        public event Action<Color>? Step;
+
+        public void Run(Color fromColor, Color toColor)
+        {
+            from = fromColor;
+            to = toColor;
+            progress = 0f;
+            enabled = true;
+        }
+
+        [UsedImplicitly]
+        private void Awake() => enabled = false;
+
+        [UsedImplicitly]
+        private void Update()
+        {
+            progress = Mathf.Min(progress + Time.unscaledDeltaTime / FadeSeconds, 1f);
+            Step?.Invoke(Color.Lerp(from, to, progress));
+            if (progress >= 1f)
+                enabled = false;
         }
     }
 
