@@ -19,17 +19,23 @@ Pick GLS (v3/v4), Modcharts or Chroma at the top. The toggles in the colored are
 > [!NOTE]
 > A GLS map that lists Chroma in its suggestions (e.g. only to bring up Settings Setter) is still treated as a GLS map.
 
-**Apply Intended Experience:** switches Effects to All Effects, turns off your environment override and uses the intended colors. If this toggle is off, IE won't apply to the selected map type, and the toggles below are greyed out.
+#### Apply Intended Experience
+
+Switches Effects to All Effects, turns off your environment override and uses the intended colors. If this toggle is off, IE won't apply to the selected map type, and the toggles below are greyed out.
 
 > [!NOTE]
 > On 1.29.1 there's no Notes Only option, but IE will set everything up as if it exists.
 
-**Apply to ranked maps:** also changes settings for maps ranked on ScoreSaber or BeatLeader. Filters out all the ranked maps if disabled.
+#### Apply to ranked maps
+
+Also changes settings for maps ranked on ScoreSaber or BeatLeader. Filters out all the ranked maps if disabled.
 
 > [!NOTE]
 > You can use the IE button next to Play to overrule "Apply to ranked maps" per map.
 
-**Set Effects Brightness to 100%:** raises BeatSaberPlus GameTweaker's brightness override to 100%. A higher one is left as it is.
+#### Set Effects Brightness to 100%
+
+Raises BeatSaberPlus GameTweaker's brightness override to 100%. A higher one is left as it is.
 
 > [!NOTE]
 > IE is made to show maps the way the mapper intended, so I don't recommend changing the brightness it sets. If you really want to, hold the "100%" in "Set Effects Brightness to 100%" to pick a value between 50% and 100% for the selected map type.
