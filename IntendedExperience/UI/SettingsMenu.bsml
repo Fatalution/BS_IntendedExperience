@@ -3,7 +3,7 @@
                     hover-hint="Turns Intended Experience on or off."/>
 
     <!-- Hidden while the mod is disabled. -->
-    <vertical id="settings-body" vertical-fit="PreferredSize" horizontal-fit="Unconstrained"
+    <vertical active="~enabled" vertical-fit="PreferredSize" horizontal-fit="Unconstrained"
               child-control-width="true" child-expand-width="true">
         <!-- Gap before each section. One set of toggles for the map type picked above them; the rest are
              greyed out and shown off while the type is turned off. -->

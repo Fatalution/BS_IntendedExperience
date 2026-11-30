@@ -55,8 +55,6 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
     private readonly string rowTemplate;
 
     // ---- Parsed objects ----
-    [UIObject("settings-body")]
-    private readonly GameObject settingsBody = null!;
     [UIObject("type-rules")]
     private readonly GameObject typeRules = null!;
     [UIObject("ranked-toggle")]
@@ -206,25 +204,13 @@ internal class SettingsMenu : IInitializable, IDisposable, INotifyPropertyChange
     private void PostParse()
     {
         typeRuleLabels = typeRules.GetComponentsInChildren<ToggleSetting>(true).Select(LabelOf).ToArray();
-        UpdateBodyVisibility();
         UpdateTypeRulesState();
         UpdateHints();
         OnExclusionsChanged();
     }
 
     // Also switched from the song browser tab.
-    private void OnMasterSwitchChanged()
-    {
-        NotifyChanged(nameof(Enabled));
-        UpdateBodyVisibility();
-    }
-
-    // Everything below the master switch is hidden while the mod is disabled.
-    private void UpdateBodyVisibility()
-    {
-        if (settingsBody != null)
-            settingsBody.SetActive(masterSwitch.Enabled);
-    }
+    private void OnMasterSwitchChanged() => NotifyChanged(nameof(Enabled));
 
     // The picked type's other toggles stay in place, greyed out while it's turned off.
     private void UpdateTypeRulesState()
